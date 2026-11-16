@@ -32,6 +32,21 @@ async function refresh($: EngineInterface) {
   await update($, snap, () => ({ skills, servers, at }))
 }
 
+function asText(s: Snapshot | null): string {
+  if (!s) return '아직 목록을 불러오지 못했습니다. 잠시 뒤 다시 /my-tools 를 입력하세요.'
+  const mine = s.servers.filter(v => !v.isPlatform)
+  const platform = s.servers.filter(v => v.isPlatform)
+  const lines = [`MCP 서버 (${mine.length})`]
+  if (mine.length === 0) lines.push('  없음')
+  for (const v of mine) lines.push(`  ● ${v.name} · 연결됨 · 도구 ${v.tools}개`)
+  lines.push('', `스킬 (${s.skills.length})`)
+  if (s.skills.length === 0) lines.push('  없음')
+  for (const k of s.skills) lines.push(`  ● /${k.name} — ${short(k.description, 70)}`)
+  if (platform.length > 0) lines.push('', `앱 기본 제공: ${platform.map(v => v.name).join(', ')}`)
+  lines.push('', `확인 ${s.at}`)
+  return lines.join('\n')
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const ran = await next(e)
@@ -43,8 +58,9 @@ export const register: Register = on => {
 
   on('command.run', { command: 'my-tools' }, async $ => {
     await refresh($)
-    await $.ui.open({ id: PANE, title: TITLE })
-    return { text: '연결된 도구 창을 열었습니다.' }
+    const { isPlaced } = await $.ui.open({ id: PANE, title: TITLE })
+    const text = asText(await read($, snap))
+    return { text: isPlaced ? `연결된 도구 창을 열었습니다.\n\n${text}` : text }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -64,7 +80,10 @@ export const register: Register = on => {
         <Text bold>MCP 서버 ({mine.length})</Text>
         {mine.length === 0 && <Text dimColor>  없음</Text>}
         {mine.map(v => (
-          <Text key={`m-${v.name}`}>  ● {v.name} <Text dimColor>· 연결됨 · 도구 {v.tools}개</Text></Text>
+          <Box key={`m-${v.name}`}>
+            <Text>  ● {v.name} </Text>
+            <Text dimColor>· 연결됨 · 도구 {v.tools}개</Text>
+          </Box>
         ))}
         <Text> </Text>
         <Text bold>스킬 ({s?.skills.length ?? 0})</Text>
