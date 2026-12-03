@@ -6,9 +6,10 @@ const row = (kind: string) => ({
   props: { text: '안녕', origin: { kind }, isExpanded: false },
 } as const)
 
-test('own prompt draws in the orange bubble on every surface', async $ => {
+test('own prompt (terminal, app, cloud app) draws in the orange bubble on every surface', async $ => {
+  for (const kind of ['composer', 'bridge', 'sdk'])
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
-    const ui = await $.ui.mount({ ...row('composer'), surface } as never)
+    const ui = await $.ui.mount({ ...row(kind), surface } as never)
     expect((await ui.find({ type: 'Text', text: /안녕/ }))?.text).toBe('안녕')
     const boxes = await ui.findAll({ type: 'Box' })
     expect(boxes.some((b) => b.props.backgroundColor === '#f28c28')).toBe(true)
