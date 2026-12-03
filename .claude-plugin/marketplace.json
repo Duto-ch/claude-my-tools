@@ -1,5 +1,8 @@
 {
   "name": "claude-my-tools",
   "owner": { "name": "Duto-ch" },
-  "plugins": [{ "name": "my-tools", "source": "./" }]
+  "plugins": [
+    { "name": "my-tools", "source": "./" },
+    { "name": "orange-bubble", "source": "./plugins/orange-bubble" }
+  ]
 }

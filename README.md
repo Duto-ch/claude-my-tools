@@ -29,3 +29,19 @@ claude plugin install my-tools --marketplace Duto-ch/claude-my-tools
 ## 라이선스
 
 MIT
+
+---
+
+# orange-bubble — 내 말풍선 주황색
+
+내가 입력한 메시지만 주황색 둥근 말풍선(진한 갈색 글자)으로 그립니다. Claude 답변·다른 세션 메시지·작업 알림은 그대로입니다. 데스크톱·모바일 앱에서 보입니다.
+
+```
+/plugin install orange-bubble --marketplace Duto-ch/claude-my-tools
+```
+
+셸에서:
+
+```bash
+claude plugin install orange-bubble --marketplace Duto-ch/claude-my-tools
+```

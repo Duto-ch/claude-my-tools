@@ -1,0 +1,7 @@
+{
+  "name": "orange-bubble",
+  "version": "0.1.0",
+  "description": "Draws the person's own chat messages in an orange bubble",
+  "author": { "name": "Duto-ch" },
+  "license": "MIT"
+}
