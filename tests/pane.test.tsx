@@ -13,6 +13,7 @@ test('the pane lists MCP servers and skills on every surface', async ($, on) => 
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.list', () => ({ value: [
     { name: 'graphify', description: 'Knowledge graph', source: 'user' },
+    { name: 'my-own', description: 'No Korean line yet', source: 'user' },
     { name: 'help', description: 'Help', source: 'builtin' },
   ] }))
   on('tool.list', () => ({ value: [
@@ -30,6 +31,10 @@ test('the pane lists MCP servers and skills on every surface', async ($, on) => 
     expect((await ui.find({ type: 'Text', text: /pixellab/ }))?.text).toContain('pixellab')
     expect((await ui.find({ type: 'Text', text: /도구 2개/ }))?.text).toContain('도구 2개')
     expect((await ui.find({ type: 'Text', text: /graphify/ }))?.text).toContain('/graphify')
+    expect(await ui.find({ type: 'Text', text: /도트 캐릭터/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /관계 지도/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /No Korean line yet/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /claude-code-remote — 클라우드/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /\/help/ })).toBeUndefined()
     await ui.unmount()
   }
@@ -44,6 +49,6 @@ test('/my-tools prints the list as text when no pane can be shown', async ($, on
 
   await $.session.start({ cwd: '/', surface: 'mobile', isInteractive: true })
   const out = await $.command.run({ command: 'my-tools', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } })
-  expect(out.text).toContain('pixellab · 연결됨 · 도구 1개')
-  expect(out.text).toContain('/pixelfx')
+  expect(out.text).toContain('pixellab · 연결됨 · 도구 1개 — 도트 캐릭터')
+  expect(out.text).toContain('/pixelfx — 도트 이펙트')
 })

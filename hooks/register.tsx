@@ -9,6 +9,43 @@ const TITLE = '연결된 도구'
 const PLATFORM = new Set(['claude-code-remote', 'Claude_Docs', 'plugin-authoring', 'ccd_session', 'my-tools'])
 const snap = atom({ plugin: 'my-tools', key: 'snap' } as const, null, { shape: 'snap-1' })
 
+// One-line Korean descriptions, by server or skill name without its plugin prefix; a name missing here falls back to its own description
+const ABOUT: Record<string, string> = {
+  pixellab: '도트 캐릭터·타일·애니메이션을 AI로 생성',
+  memory: '대화가 바뀌어도 기억할 메모 저장·읽기',
+  'claude-artifacts': '공유용 웹 페이지(아티팩트) 만들기·갱신',
+  'claude-code-remote': '클라우드 세션·예약 작업·환경 설정 관리',
+  Claude_Docs: 'Claude 문서 만들기·편집·댓글',
+  'plugin_context-mode_context-mode': '긴 출력을 따로 저장해 대화 용량 절약',
+  'plugin-authoring': '플러그인 제작 도우미',
+  ccd_session: '따로 할 작업 제안 카드 띄우기',
+  ccd_session_mgmt: '앱의 다른 세션 목록 보기·분리',
+  ccd_view: '변경 내용·작업 창 열기',
+  ccd_window: '세션을 다른 창에서 열기',
+  graphify: '코드·문서를 관계 지도로 만들어 검색',
+  pixelfx: '도트 이펙트 244종을 코드로 만들고 내보내기',
+  'sprite-gen': '게임 스프라이트·로고·영상 생성',
+  'session-start-hook': '세션 시작 때 자동 실행할 준비 작업 만들기',
+  'startup-hook-skill': '세션 시작 때 자동 실행할 준비 작업 만들기',
+  'android-widget-builder': '안드로이드 홈 화면 위젯 만들기',
+  'iphone-widget-builder': '아이폰 홈 화면 위젯 만들기',
+  'artifact-emulator': '아티팩트가 실제로 어떻게 보이는지 확인',
+  'built-in-browser': '앱 안의 브라우저 조작',
+  'chrome-browser': '내 크롬 브라우저 조작',
+  'computer-use': '내 컴퓨터 화면을 보고 앱 조작',
+  'deep-research': '여러 자료를 조사해 보고서로 정리',
+  docs: 'Claude 문서 작성',
+  docx: '워드 파일 만들기·편집',
+  xlsx: '엑셀 파일 만들기·편집',
+  pptx: '파워포인트 파일 만들기·편집',
+  pdf: 'PDF 읽기·합치기·나누기·만들기',
+  'google-workspace': '구글 문서·시트·슬라이드 편집',
+  'import-memory': '다른 AI의 기억을 Claude로 가져오기',
+  morning: '아침 브리핑 만들기',
+  'skill-creator': '새 스킬 만들기·다듬기·시험',
+}
+const about = (name: string, own = '') => ABOUT[name.split(':').pop() ?? name] ?? own
+
 const short = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
 
 async function refresh($: EngineInterface) {
@@ -38,11 +75,11 @@ function asText(s: Snapshot | null): string {
   const platform = s.servers.filter(v => v.isPlatform)
   const lines = [`MCP 서버 (${mine.length})`]
   if (mine.length === 0) lines.push('  없음')
-  for (const v of mine) lines.push(`  ● ${v.name} · 연결됨 · 도구 ${v.tools}개`)
+  for (const v of mine) lines.push(`  ● ${v.name} · 연결됨 · 도구 ${v.tools}개${about(v.name) && ` — ${about(v.name)}`}`)
   lines.push('', `스킬 (${s.skills.length})`)
   if (s.skills.length === 0) lines.push('  없음')
-  for (const k of s.skills) lines.push(`  ● /${k.name} — ${short(k.description, 70)}`)
-  if (platform.length > 0) lines.push('', `앱 기본 제공: ${platform.map(v => v.name).join(', ')}`)
+  for (const k of s.skills) lines.push(`  ● /${k.name} — ${short(about(k.name, k.description), 70)}`)
+  if (platform.length > 0) lines.push('', '앱 기본 제공', ...platform.map(v => `  ${v.name}${about(v.name) && ` — ${about(v.name)}`}`))
   lines.push('', `확인 ${s.at}`)
   return lines.join('\n')
 }
@@ -80,9 +117,12 @@ export const register: Register = on => {
         <Text bold>MCP 서버 ({mine.length})</Text>
         {mine.length === 0 && <Text dimColor>  없음</Text>}
         {mine.map(v => (
-          <Box key={`m-${v.name}`}>
-            <Text>  ● {v.name} </Text>
-            <Text dimColor>· 연결됨 · 도구 {v.tools}개</Text>
+          <Box key={`m-${v.name}`} flexDirection="column">
+            <Box>
+              <Text>  ● {v.name} </Text>
+              <Text dimColor>· 연결됨 · 도구 {v.tools}개</Text>
+            </Box>
+            {about(v.name) && <Text dimColor>    {about(v.name)}</Text>}
           </Box>
         ))}
         <Text> </Text>
@@ -91,13 +131,16 @@ export const register: Register = on => {
         {s?.skills.map(k => (
           <Box key={`s-${k.name}`} flexDirection="column">
             <Text>  ● /{k.name}</Text>
-            <Text dimColor>    {short(k.description, width - 4)}</Text>
+            <Text dimColor>    {short(about(k.name, k.description), width - 4)}</Text>
           </Box>
         ))}
         {platform.length > 0 && (
           <Box flexDirection="column">
             <Text> </Text>
-            <Text dimColor>앱 기본 제공: {platform.map(v => v.name).join(', ')}</Text>
+            <Text dimColor>앱 기본 제공</Text>
+            {platform.map(v => (
+              <Text key={`p-${v.name}`} dimColor>  {v.name}{about(v.name) && ` — ${about(v.name)}`}</Text>
+            ))}
           </Box>
         )}
       </Box>
