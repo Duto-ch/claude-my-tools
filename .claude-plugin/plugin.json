@@ -1,6 +1,6 @@
 {
   "name": "my-tools",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "A pane listing the skills and MCP servers connected to Claude",
   "author": { "name": "Duto-ch" },
   "license": "MIT",
